@@ -28,6 +28,10 @@ jobs:
           GRADLE_DIR=$(dirname $(find . -name "gradlew" | head -n 1))
           echo "Found project in: $GRADLE_DIR"
           cd "$GRADLE_DIR"
+          
+          # Fix dynamic git versionCode returning -1 when built from ZIP
+          sed -i 's/versionCode .*/versionCode 100/g' app/build.gradle*
+          
           chmod +x gradlew
           ./gradlew assembleDebug || (sleep 15 && ./gradlew assembleDebug)
 
