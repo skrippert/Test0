@@ -23,13 +23,24 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Find gradlew and build Debug APK
+      - name: Fetch missing submodules and build Debug APK
         run: |
           GRADLE_DIR=$(dirname $(find . -name "gradlew" | head -n 1))
           echo "Found project in: $GRADLE_DIR"
           cd "$GRADLE_DIR"
           
-          # Fix dynamic git versionCode returning -1 when built from ZIP
+          # Populate missing setup-wizard-lib submodule from Shelter's repo
+          if [ -f .gitmodules ]; then
+            git init
+            git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | while read path_key path; do
+              url_key=$(echo $path_key | sed 's/\.path/.url/')
+              url=$(git config -f .gitmodules --get "$url_key")
+              rm -rf "$path"
+              git clone --depth 1 "$url" "$path"
+            done
+          fi
+          
+          # Fix dynamic git versionCode returning -1
           sed -i 's/versionCode .*/versionCode 100/g' app/build.gradle*
           
           chmod +x gradlew
@@ -40,3 +51,4 @@ jobs:
         with:
           name: app-debug
           path: "**/build/outputs/apk/debug/*.apk"
+
