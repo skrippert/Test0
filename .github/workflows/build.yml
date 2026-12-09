@@ -29,7 +29,7 @@ jobs:
           echo "Found project in: $GRADLE_DIR"
           cd "$GRADLE_DIR"
           
-          # Populate missing setup-wizard-lib submodule from Shelter's repo
+          # Populate missing setup-wizard-lib submodule
           if [ -f .gitmodules ]; then
             git init
             git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | while read path_key path; do
@@ -39,6 +39,9 @@ jobs:
               git clone --depth 1 "$url" "$path"
             done
           fi
+          
+          # Inject required AGP 8+ namespace into SetupWizardLibrary
+          sed -i 's/android {/android {\n    namespace "com.android.setupwizardlib"/g' libs/SetupWizardLibrary/library/standalone.gradle
           
           # Fix dynamic git versionCode returning -1
           sed -i 's/versionCode .*/versionCode 100/g' app/build.gradle*
@@ -51,4 +54,3 @@ jobs:
         with:
           name: app-debug
           path: "**/build/outputs/apk/debug/*.apk"
-
