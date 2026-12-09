@@ -40,8 +40,8 @@ jobs:
             done
           fi
           
-          # Inject required AGP 8+ namespace into SetupWizardLibrary
-          sed -i 's/android {/android {\n    namespace "com.android.setupwizardlib"/g' libs/SetupWizardLibrary/library/standalone.gradle
+          # Append required AGP 8+ namespace directly to standalone.gradle
+          printf '\nandroid {\n    namespace "com.android.setupwizardlib"\n}\n' >> libs/SetupWizardLibrary/library/standalone.gradle
           
           # Fix dynamic git versionCode returning -1
           sed -i 's/versionCode .*/versionCode 100/g' app/build.gradle*
